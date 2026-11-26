@@ -1045,17 +1045,20 @@ impl Sub for Heightmap{
         //Ensure that the bounds are the same
         assert!(self.lower_coord_bounds == rhs.lower_coord_bounds && self.upper_coord_bounds == rhs.upper_coord_bounds);
         
-        let lhs_cells = self.cells;
-        let rhs_cells = rhs.cells;
 
 
-        let mut subbed_cells : Vec<Vec<f32>> = vec![];
-
-        for (i, row) in lhs_cells.iter().enumerate(){
-            for (j, _cell) in row.iter().enumerate(){
-                subbed_cells[i][j] = lhs_cells[i][j] - rhs_cells[i][j]
-            }
-        }
+        let subbed_cells: Vec<Vec<f32>> = self
+            .cells
+            .iter()
+            .zip(rhs.cells.iter())
+            .map(|(lhs_row, rhs_row)| {
+                lhs_row
+                    .iter()
+                    .zip(rhs_row.iter())
+                    .map(|(a, b)| a - b)
+                    .collect()
+            })
+            .collect();
 
         Heightmap::create_from_cells(subbed_cells,& [self.lower_coord_bounds[0], self.lower_coord_bounds[1], self.upper_coord_bounds[0], self.upper_coord_bounds[1]], self.width, self.height)
     }
