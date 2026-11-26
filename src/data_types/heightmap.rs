@@ -1046,7 +1046,6 @@ impl Sub for Heightmap{
         assert!(self.lower_coord_bounds == rhs.lower_coord_bounds && self.upper_coord_bounds == rhs.upper_coord_bounds);
         
 
-
         let subbed_cells: Vec<Vec<f32>> = self
             .cells
             .iter()
@@ -1055,7 +1054,12 @@ impl Sub for Heightmap{
                 lhs_row
                     .iter()
                     .zip(rhs_row.iter())
-                    .map(|(a, b)| a - b)
+                    .map(|(&a, &b)| match (a.is_nan(), b.is_nan()) {
+                        (false, false) => a - b,
+                        (false, true) => a,   // rhs missing: keep lhs
+                        (true, false) => b,  // lhs missing: treat as b
+                        (true, true) => f32::NAN,
+                    })
                     .collect()
             })
             .collect();
