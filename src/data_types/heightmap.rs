@@ -1049,11 +1049,10 @@ impl Sub for Heightmap{
         let rhs_cells = rhs.cells;
 
 
+        let mut subbed_cells : Vec<Vec<f32>> = vec![];
 
-        let mut subbed_cells : Vec<Vec<f32>> = vec![vec![]];
-
-        for (i, _row) in lhs_cells.iter().enumerate(){
-            for (j, _cell) in lhs_cells.iter().enumerate(){
+        for (i, row) in lhs_cells.iter().enumerate(){
+            for (j, _cell) in row.iter().enumerate(){
                 subbed_cells[i][j] = lhs_cells[i][j] - rhs_cells[i][j]
             }
         }
