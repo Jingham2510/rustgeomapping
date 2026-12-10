@@ -135,7 +135,7 @@ impl ZedCamera{
         let vertices : Vec<[f32; 3]> = view.rows()
         .flatten() //collect every row
         .filter_map(|pnt| { //Check every point to make sure it is valid
-                            let v = [-pnt.x, -pnt.y, pnt.z];
+                            let v = [pnt.x, pnt.y, pnt.z];
                             v.iter().all(|c| c.is_finite()).then_some(v) //Only keep if valid
                         })
         .collect();
