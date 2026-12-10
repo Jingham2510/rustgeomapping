@@ -18,7 +18,7 @@ use anyhow::{Error, bail};
 
 pub struct UncHeightmap{
     //The heightmap
-    hmap : Heightmap,
+    pub hmap : Heightmap,
     //The variance mapping
     variance : Vec<Vec<f32>>
 }
@@ -29,7 +29,7 @@ impl UncHeightmap{
     /// Also creates an associated variance map
     pub fn create_from_list(
         pcl_list: Vec<PointCloud>,
-        unc_list : Vec<f32>,
+        unc_list : Vec<Vec<f32>>,
         desired_bin_size: f32,
     ) -> Result<UncHeightmap, anyhow::Error> {
         let len = pcl_list.len();
@@ -44,6 +44,14 @@ impl UncHeightmap{
             for pcl in pcl_list.into_iter() {
                 base_pcl.combine(pcl)
             }
+            
+            //Append all uncertainties to the uncertainty list (retain same order as pcl)
+            let mut all_unc : Vec<f32> = Vec::new();
+            for mut unc in unc_list{
+                all_unc.append(&mut unc);
+            }
+
+
 
             //Get the bounds of the pointcloud
             let bounds = base_pcl.bounds();
@@ -56,7 +64,7 @@ impl UncHeightmap{
             let total_height = bounds[3] - bounds[2];
 
             //Calculate the cells
-            let (cells, variance) = trans_to_heightmap_w_variance(base_pcl.consume_points(), unc_list,
+            let (cells, variance) = trans_to_heightmap_w_variance(base_pcl.consume_points(), all_unc,
                                     bins_per_row, bins_per_col, total_width, total_height, bounds[0], bounds[2])?;
 
             let hmap = Heightmap::create_from_cells(cells, &bounds[0..4], bins_per_row, bins_per_col);
