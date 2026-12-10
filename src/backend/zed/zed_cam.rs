@@ -33,7 +33,7 @@ impl ZedCamera{
         //Set the options to match those of the realsense camera
         let options = OpenOptions::default()
         .camera_device_id(id)
-        .resolution(ResolutionPreset::Hd1080)
+        .resolution(ResolutionPreset::Auto)
         .depth_mode(zed_sdk::DepthMode::Quality)
         .coordinate_unit(zed_sdk::Unit::Meter)
         .coordinate_system(zed_sdk::CoordinateSystem::Image)
