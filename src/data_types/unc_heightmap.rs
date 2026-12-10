@@ -16,7 +16,7 @@ use std::{fs::File, io::Write};
 use crate::data_types::{heightmap::Heightmap, pointcloud::PointCloud};
 use anyhow::{Error, bail};
 
-struct UncHeightmap{
+pub struct UncHeightmap{
     //The heightmap
     hmap : Heightmap,
     //The variance mapping
@@ -37,7 +37,6 @@ impl UncHeightmap{
         if len < 2 {
             bail!("Not enough pointclouds to transform");
         }else {
-
             //Combine the pointclouds into one pointcloud
             let mut base_pcl = PointCloud::new();
 
@@ -140,7 +139,6 @@ impl UncHeightmap{
                 };
              
               
-                
             }
         }
         //Check that the bin doesnt reside outside the heightmap area
