@@ -130,11 +130,6 @@ impl ZedCamera{
         //view the point set
         let view = self.depth_frame.view()?;
 
-        for (u, v) in [(1428, 708), (964, 742), (1356, 295)] {
-    if let Some(p) = view.rows().flatten().nth(v * view.width() as usize + u) {
-        println!("({u}, {v}): {:.3} {:.3} {:.3}", p.x, p.y, p.z);
-    }
-}
 
         //Convert to the rustgeomapping pointtype
         let vertices : Vec<[f32; 3]> = view.rows()
