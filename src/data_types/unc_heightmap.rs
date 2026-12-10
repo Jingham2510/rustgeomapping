@@ -25,6 +25,19 @@ pub struct UncHeightmap{
 
 
 impl UncHeightmap{
+
+    //Create an empty uncertainty heightmap - with all infinte variance because each cell has been unobserved
+    pub fn new(width : usize, height : usize) -> Self{
+
+        //Create an empty heightmap
+        let hmap = Heightmap::new(width, height);
+
+        //Create a variance map of the same size
+        let variance : Vec<Vec<f32>> = vec![vec![f32::INFINITY; height]; width];
+
+        Self { hmap, variance }
+    }
+
      ///Creates a heightmap with a desired bin size (square) 
     /// Also creates an associated variance map
     pub fn create_from_list(
@@ -89,6 +102,10 @@ impl UncHeightmap{
         let other_upper_bnds = other.hmap.upper_coord_bounds();
         let other_lower_bnds = other.hmap.lower_coord_bounds();
 
+        const Q_UPD: f32 = 0.002;
+        const Q_SIGMA: f32 = 10.0; 
+        
+
         //Check that it is feasible for the other heightmap to sit on the main heightmap
         if self_upper_bnds[0] < other_lower_bnds[0]
             || self_lower_bnds[0] > other_upper_bnds[0]
@@ -109,10 +126,9 @@ impl UncHeightmap{
         let start_col = ((other_lower_bnds[0] - self_lower_bnds[0]) / bin_res_width).round() as i32;
         let start_row = ((other_lower_bnds[1] - self_lower_bnds[1]) / bin_res_height).round() as i32;
 
-
-        //Calculate the center point of the new heightmap
-        let x_centre = (start_col  as f32 + (other.hmap.width() as f32 /2.0)) as usize;
-        let y_centre = (start_row  as f32 + (other.hmap.height() as f32 /2.0)) as usize;
+        
+        let x_centre = start_col as f32 + (other.hmap.width() as f32 - 1.0) / 2.0;
+        let y_centre = start_row as f32 + (other.hmap.height() as f32 - 1.0) / 2.0;
 
 
         //Go through each bin and and update the corresponding bin using a kalman filter approach
@@ -133,11 +149,10 @@ impl UncHeightmap{
                 let other_val = other.hmap.cells()[(x - start_col) as usize][(y - start_row) as usize];
                 let other_var = other.variance[(x - start_col) as usize][(y - start_row) as usize];
 
-                //Baseline Q value
-                const Q_UPD : f32 = 0.002;
-
                 //Calculate a noise field for likelihood of terrain change (the closer to the centre the more likely the change)
-                let q = Q_UPD / ((x - x_centre as i32).pow(2) + (y - y_centre as i32).pow(2)).pow(2) as f32;
+                let dx = x as f32 - x_centre;
+                let dy = y as f32 - y_centre;
+                let q = Q_UPD * (-(dx * dx + dy * dy) / (2.0 * Q_SIGMA * Q_SIGMA)).exp();
 
 
 
@@ -155,11 +170,11 @@ impl UncHeightmap{
     }
 
     fn kalman_cell(curr_val: f32, curr_var: f32, other_val: f32, other_var: f32, q : f32) -> Option<(f32, f32)> {
-        if other_val.is_nan() || !other_var.is_finite() || other_var <= 0.0 {
+        if !other_val.is_finite() || !other_var.is_finite() || other_var <= 0.0 {
             return None;
         }
         // Unobserved cell (or unusable variance): take the measurement directly
-        if curr_val.is_nan() || !curr_var.is_finite() {
+        if !curr_val.is_finite() || !curr_var.is_finite() {
             return Some((other_val, other_var));
         }        
         //Update the priori variation with a provided q (random walk or otherwise)
