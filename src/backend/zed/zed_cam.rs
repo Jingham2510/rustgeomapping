@@ -38,7 +38,7 @@ impl ZedCamera{
         .coordinate_unit(zed_sdk::Unit::Meter)
         .coordinate_system(zed_sdk::CoordinateSystem::Image)
         .depth_range_m(Option::from(0.0), 1.0)
-        .fps(15);
+        .fps(10);
 
 
         let mut camera = Camera::open(options)?;
