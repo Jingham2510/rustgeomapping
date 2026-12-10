@@ -16,6 +16,7 @@ use std::{fs::File, io::Write};
 use crate::data_types::{heightmap::Heightmap, pointcloud::PointCloud};
 use anyhow::{Error, bail};
 
+#[derive(Clone)]
 pub struct UncHeightmap{
     //The heightmap
     pub hmap : Heightmap,
