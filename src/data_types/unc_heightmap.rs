@@ -103,8 +103,8 @@ impl UncHeightmap{
         let other_upper_bnds = other.hmap.upper_coord_bounds();
         let other_lower_bnds = other.hmap.lower_coord_bounds();
 
-        const Q_UPD: f32 = 0.002;
-        const Q_SIGMA: f32 = 5.0; 
+        const Q_UPD: f32 = 0.005;
+        const Q_SIGMA: f32 = 10.0; 
         
 
         //Check that it is feasible for the other heightmap to sit on the main heightmap
