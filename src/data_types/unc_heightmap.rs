@@ -132,6 +132,9 @@ impl UncHeightmap{
         let y_centre = start_row as f32 + (other.hmap.height() as f32 - 1.0) / 2.0;
 
 
+        let curr_cells = self.hmap.cells().to_owned();
+        let other_cells = other.hmap.cells().to_owned();
+
         //Go through each bin and and update the corresponding bin using a kalman filter approach
          for x in start_col..(start_col + other.hmap.width() as i32) {
                 if x < 0 || x >= self.hmap.width() as i32 {
@@ -144,10 +147,10 @@ impl UncHeightmap{
 
 
                 //KALMAN FILTER APPROACH----------               
-                let curr_val = self.hmap.cells()[x as usize][y as usize];
+                let curr_val = curr_cells[x as usize][y as usize];
                 let curr_var = self.variance[x as usize][y as usize];
                    
-                let other_val = other.hmap.cells()[(x - start_col) as usize][(y - start_row) as usize];
+                let other_val = other_cells[(x - start_col) as usize][(y - start_row) as usize];
                 let other_var = other.variance[(x - start_col) as usize][(y - start_row) as usize];
 
                 //Calculate a noise field for likelihood of terrain change (the closer to the centre the more likely the change)
