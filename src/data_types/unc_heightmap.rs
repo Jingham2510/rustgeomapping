@@ -21,7 +21,7 @@ pub struct UncHeightmap{
     //The heightmap
     pub hmap : Heightmap,
     //The variance mapping
-    variance : Vec<Vec<f32>>
+    pub variance : Vec<Vec<f32>>
 }
 
 
