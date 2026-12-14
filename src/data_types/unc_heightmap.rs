@@ -95,7 +95,8 @@ impl UncHeightmap{
 
     ///Updates a section of the heightmap by slotting in another heightmap
     /// Assumes that the other heightmap has the same resolution
-    pub fn kalman_update_section(&mut self, other: UncHeightmap) -> Result<(), anyhow::Error> {
+    /// Places a gaussian field around the provided centre point (normally the tool point)
+    pub fn kalman_update_section(&mut self, other: UncHeightmap, x_centre : f32, y_centre : f32) -> Result<(), anyhow::Error> {
 
 
         let self_upper_bnds = self.hmap.upper_coord_bounds();
@@ -127,10 +128,7 @@ impl UncHeightmap{
         let start_col = ((other_lower_bnds[0] - self_lower_bnds[0]) / bin_res_width).round() as i32;
         let start_row = ((other_lower_bnds[1] - self_lower_bnds[1]) / bin_res_height).round() as i32;
 
-        
-        let x_centre = start_col as f32 + (other.hmap.width() as f32 - 1.0) / 2.0;
-        let y_centre = start_row as f32 + (other.hmap.height() as f32 - 1.0) / 2.0;
-
+    
 
         let curr_cells = self.hmap.cells().to_owned();
         let other_cells = other.hmap.cells().to_owned();
