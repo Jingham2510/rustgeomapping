@@ -157,7 +157,7 @@ impl UncHeightmap{
                 let dx = x as f32 - x_centre;
                 let dy = y as f32 - y_centre;
                 //As the distance increases - the dx dy increases in magnitude and so makes q smaller
-                let q = Q_UPD * (-(dx * dx * dx + dy * dy * dy) / (2.0 * Q_SIGMA * Q_SIGMA)).exp();
+                let q = Q_UPD * (-(dx * dx + dy * dy) / (2.0 * Q_SIGMA * Q_SIGMA)).exp();
 
 
 
