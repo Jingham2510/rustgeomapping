@@ -156,7 +156,7 @@ impl UncHeightmap{
                 //Calculate a noise field for likelihood of terrain change (the closer to the centre the more likely the change)
                 let dx = x as f32 - x_centre;
                 let dy = y as f32 - y_centre;
-                let q = Q_UPD * (-(dx * dx * dx + dy * dy * dy) / (2.0 * Q_SIGMA * Q_SIGMA)).exp();
+                let q = Q_UPD * (-(dx * dx * dx + dy * dy * dy).abs() / (2.0 * Q_SIGMA * Q_SIGMA)).exp();
 
 
 
