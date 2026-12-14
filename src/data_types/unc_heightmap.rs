@@ -103,7 +103,7 @@ impl UncHeightmap{
         let other_upper_bnds = other.hmap.upper_coord_bounds();
         let other_lower_bnds = other.hmap.lower_coord_bounds();
 
-        const Q_UPD: f32 =  25.0;
+        const Q_UPD: f32 =  50.0;
         const Q_SIGMA: f32 = 50.0; //in mm 
         
 
@@ -153,10 +153,11 @@ impl UncHeightmap{
                 let other_val = other_cells[(x - start_col) as usize][(y - start_row) as usize];
                 let other_var = other.variance[(x - start_col) as usize][(y - start_row) as usize];
 
-                //Calculate a noise field for likelihood of terrain change (the closer to the centre the more likely the change)
+                //Calculate a gaussian field for likelihood of terrain change (the closer to the centre the more likely the change)
                 let dx = x as f32 - x_centre;
                 let dy = y as f32 - y_centre;
-                let q = Q_UPD * (-(dx * dx * dx + dy * dy * dy).abs() / (2.0 * Q_SIGMA * Q_SIGMA)).exp();
+                //As the distance increases - the dx dy increases in magnitude and so makes q smaller
+                let q = Q_UPD * (-(dx * dx * dx + dy * dy * dy) / (2.0 * Q_SIGMA * Q_SIGMA)).exp();
 
 
 
@@ -181,7 +182,7 @@ impl UncHeightmap{
         if !curr_val.is_finite() || !curr_var.is_finite() {
             return Some((other_val, other_var));
         }        
-        //Update the priori variation with a provided q (random walk or otherwise)
+        //Update the priori variation with a provided q 
         let prior_var = curr_var + q;
         //Calculate the kalman gain
         let k = prior_var / (prior_var + other_var);
