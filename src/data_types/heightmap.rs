@@ -837,7 +837,57 @@ impl Heightmap {
                 }
             }
         }
-        //Check that the bin doesnt reside outside the heightmap area
+
+        Ok(())
+    }
+
+    ///Update a section of a heightmap using 
+    /// -a vector of cell heights
+    /// bounds
+    /// size of the raw heightmap
+    pub fn updated_section_raw(&mut self, new_cells : Vec<f32>, raw_size : [usize; 2], bnds : [f32;4]) -> Result<(), anyhow::Error>{
+
+        //Check that it is feasible for the other heightmap to sit on the main heightmap
+        if self.upper_coord_bounds[0] < bnds[0]
+            || self.lower_coord_bounds[0] > bnds[0]
+            || self.lower_coord_bounds[1] > bnds[1]
+            || self.upper_coord_bounds[1] < bnds[1]
+        {
+            println!("out of bounds");
+            bail!("Raw heightmap does not sit on main!")
+        }
+
+        //--Locate bin in main that corresponds to first bin in other (can be negative - i.e. it starts outside)--
+        //Get bin resolution of main -- assume that the bins have the same resolution
+        let bin_res_width =
+            (self.upper_coord_bounds[0] - self.lower_coord_bounds[0]) / self.width as f32;
+        let bin_res_height =
+            (self.upper_coord_bounds[1] - self.lower_coord_bounds[1]) / self.height as f32;
+
+        let start_col = ((bnds[0] - self.lower_coord_bounds[0]) / bin_res_width).floor() as i32;
+        let start_row = ((bnds[1] - self.lower_coord_bounds[1]) / bin_res_height).floor() as i32;
+
+            
+        let stride = raw_size[1];
+
+        //Go through each bin and and update the corresponding bin  
+        for (i,x) in (start_col..(start_col + raw_size[0] as i32)).enumerate() {
+            if x < 0 || x >= self.width as i32 {
+                continue;
+            }
+            for (j, y) in (start_row..(start_row + raw_size[1] as i32)).enumerate() {
+                if y < 0 || y >= self.height as i32 {
+                    continue;
+                }           
+
+                //The vector of cells is accessed using a stride
+                let val = new_cells[(i * stride) + j];
+                if !val.is_nan() {
+                    self.cells[x as usize][y as usize] = val;
+                }
+            }
+        }
+
 
         Ok(())
     }
