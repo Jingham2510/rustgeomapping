@@ -103,7 +103,7 @@ impl UncHeightmap{
         let other_upper_bnds = other.hmap.upper_coord_bounds();
         let other_lower_bnds = other.hmap.lower_coord_bounds();
 
-        const Q_UPD: f32 = 0.005;
+        const Q_UPD: f32 = 0.05;
         const Q_SIGMA: f32 = 10.0; 
         
 
