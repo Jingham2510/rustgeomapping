@@ -845,7 +845,7 @@ impl Heightmap {
     /// -a vector of cell heights
     /// bounds
     /// size of the raw heightmap
-    pub fn updated_section_raw(&mut self, new_cells : Vec<f32>, raw_size : [usize; 2], bnds : [f32;4]) -> Result<(), anyhow::Error>{
+    pub fn update_section_raw(&mut self, new_cells : Vec<f32>, raw_size : [usize; 2], bnds : [f32;4]) -> Result<(), anyhow::Error>{
 
         //Check that it is feasible for the other heightmap to sit on the main heightmap
         if self.upper_coord_bounds[0] < bnds[0]
