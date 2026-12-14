@@ -849,8 +849,8 @@ impl Heightmap {
 
         //Check that it is feasible for the other heightmap to sit on the main heightmap
         if self.upper_coord_bounds[0] < bnds[0]
-            || self.lower_coord_bounds[0] > bnds[0]
-            || self.lower_coord_bounds[1] > bnds[1]
+            || self.lower_coord_bounds[0] > bnds[2]
+            || self.lower_coord_bounds[1] > bnds[3] 
             || self.upper_coord_bounds[1] < bnds[1]
         {
             println!("out of bounds");
