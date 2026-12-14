@@ -868,8 +868,6 @@ impl Heightmap {
         let start_row = ((bnds[1] - self.lower_coord_bounds[1]) / bin_res_height).floor() as i32;
 
             
-        let stride = raw_size[1];
-
         //Go through each bin and and update the corresponding bin  
         for (i,x) in (start_col..(start_col + raw_size[0] as i32)).enumerate() {
             if x < 0 || x >= self.width as i32 {
@@ -878,11 +876,12 @@ impl Heightmap {
             for (j, y) in (start_row..(start_row + raw_size[1] as i32)).enumerate() {
                 if y < 0 || y >= self.height as i32 {
                     continue;
-                }           
-
+                }          
+                
                 //The vector of cells is accessed using a stride
-                let val = new_cells[(i * stride) + j];
+                let val = new_cells[(i * raw_size[1]) + j];
                 if !val.is_nan() {
+                    println!("NON NAN");
                     self.cells[x as usize][y as usize] = val;
                 }
             }
