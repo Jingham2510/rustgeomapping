@@ -925,7 +925,7 @@ impl Heightmap {
             let depth = self.get_cell_height(x, y);
             match depth{
                 Ok(depth) => {sampled_depths.push(depth)},
-                Err(e) =>{/*Throwaway invalid samples */}
+                Err(e) =>{/*Ignore invalid samples */}
             }
         }
 
@@ -935,6 +935,30 @@ impl Heightmap {
     pub fn no_of_cells(&self) -> u32{
         self.no_of_cells
     }
+
+    ///Invert a heightmap such that the lowest and highest points swap
+    /// Useful for converting a simulated hmap to the same measurement format as a real measurement
+    /// (height -> depth)
+    pub fn invert(&mut self){
+
+        //Guarantee that a max and min are found
+        self.max_updated = false;
+        self.min_updated = false;
+        //Get the maximum and minimum cell heights
+        let (max, min) = (self.get_max(), self.get_min());
+
+        let height_range = max - min;
+
+        //Invert every cell 
+        for row in self.cells.iter_mut(){
+            for cell in row.iter_mut(){
+                *cell = ((1.0 - (*cell/max)) * height_range) + min;
+            }
+        }
+
+
+    }
+
 
 }
 
